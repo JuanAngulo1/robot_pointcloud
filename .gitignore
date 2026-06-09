@@ -1,0 +1,14 @@
+# Artefactos de compilación de colcon/ament (si se construye dentro del paquete)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editores / SO
+.vscode/
+.idea/
+*.swp
+.DS_Store

@@ -1,0 +1,29 @@
+# Parametros de la OAK-D en modo nube de puntos a color (rgbd).
+#
+# El nodo del driver corre con el nombre "oak", por eso la clave raiz es /oak.
+# Mismos ajustes que el paquete oak_d_pointcloud (verificado a ~30 Hz estables).
+#
+# IMPORTANTE (hardware real verificado con `lsusb -t`): esta OAK-D esta en un
+# puerto USB3 SuperSpeed (5000M) y en un controlador USB distinto al de la
+# RealSense, asi que NO hay competencia de ancho de banda entre ambas. Por eso
+# aqui NO usamos i_low_bandwidth (MJPEG) ni bajamos fps: ese "remedio para USB2"
+# en realidad estrangulaba la OAK (~8 Hz a tirones) sin ningun motivo. Con la
+# camara en USB3 corre fluida a 30 fps igual que el paquete standalone.
+# Si algun dia la conectas a un puerto USB2 (480M), reactiva i_low_bandwidth y
+# baja los fps a 15.
+/oak:
+  ros__parameters:
+    pipeline_gen:
+      i_pipeline_type: rgbd    # color + profundidad -> nube a color
+      i_nn_type: none          # sin red neuronal, solo geometria
+      i_enable_rgbd: true
+    stereo:
+      i_depth_preset: DEFAULT
+      i_subpixel: true         # mejor resolucion en profundidad (mas suave)
+      i_lr_check: true         # filtra puntos inconsistentes left/right
+    rgb:
+      i_fps: 30.0
+    left:
+      i_fps: 30.0
+    right:
+      i_fps: 30.0

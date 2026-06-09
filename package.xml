@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>robot_pointcloud</name>
+  <version>0.1.0</version>
+  <description>
+    Robot "chasis" (caja) con dos camaras de profundidad montadas en los
+    laterales: una Intel RealSense D435 (sin IMU) y una Luxonis OAK-D, cada una
+    mirando hacia un lado. Visualiza en RViz ambas nubes de puntos referidas al
+    mismo base_link del chasis. ROS 2 Jazzy.
+  </description>
+  <maintainer email="unichatgpt736@gmail.com">juan-felipe</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Drivers de las camaras -->
+  <exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>depthai_ros_driver_v3</exec_depend>
+  <!-- Descripcion / TF del chasis -->
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <!-- Visualizacion -->
+  <exec_depend>rviz2</exec_depend>
+  <!-- Acciones de launch -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

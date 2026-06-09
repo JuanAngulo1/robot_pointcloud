@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!--
+  Chasis sencillo del robot: una caja (base_link) que hace de cuerpo.
+  Las camaras NO se definen aqui: cada driver publica su propio arbol de TF
+  colgando de base_link (la OAK-D via parent_frame, la RealSense via un
+  static_transform_publisher). Asi este URDF solo aporta el cuerpo visible.
+
+  Sistema de coordenadas (REP-103):  X adelante, Y izquierda, Z arriba.
+-->
+<robot name="robot_chassis" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- Dimensiones del chasis (m). Cambialas aqui si quieres otro tamano. -->
+  <xacro:property name="body_length" value="0.60"/>  <!-- X -->
+  <xacro:property name="body_width"  value="0.43"/>  <!-- Y -->
+  <xacro:property name="body_height" value="0.15"/>  <!-- Z -->
+
+  <material name="chassis_gray">
+    <color rgba="0.4 0.4 0.45 1.0"/>
+  </material>
+
+  <!-- Cuerpo del robot, centrado en el origen de base_link. -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+      <material name="chassis_gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+    </collision>
+  </link>
+
+</robot>
