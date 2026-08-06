@@ -3,9 +3,9 @@ project(robot_pointcloud)
 
 find_package(ament_cmake REQUIRED)
 
-# Paquete solo de recursos (launch / urdf / rviz / config): instalamos carpetas.
+# Paquete solo de recursos (launch / urdf+mallas / rviz): instalamos carpetas.
 install(
-  DIRECTORY launch urdf rviz config
+  DIRECTORY launch urdf rviz
   DESTINATION share/${PROJECT_NAME}
 )
 

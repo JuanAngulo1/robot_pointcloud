@@ -1,23 +1,34 @@
-"""Robot con dos camaras de profundidad laterales sobre un chasis (caja).
+"""Rover con dos camaras de profundidad en las esquinas delanteras.
 
-Monta una Intel RealSense D435 y una Luxonis OAK-D en los laterales de un
-``base_link`` y muestra en RViz AMBAS nubes de puntos referidas a ese mismo
-chasis, junto con el modelo del cuerpo.
+Arranca los drivers de una Intel RealSense D435 (esquina delantera IZQUIERDA) y
+una Intel RealSense D415 (esquina delantera DERECHA), publica la TF del rover a
+partir de urdf/rover.urdf.xacro y muestra en RViz LAS DOS nubes de puntos
+referidas al mismo base_link, junto con el modelo del rover.
 
-Arbol de TF (raiz = base_link):
+Arbol de TF (raiz = base_footprint):
 
-    base_link
-      |-- camera_link ...        (RealSense; static_transform_publisher)
-      |     `-- camera_depth_optical_frame  -> /camera/camera/depth/color/points
-      `-- oak ...                (OAK-D; el driver lo cuelga con parent_frame)
-            `-- oak_rgb_camera_optical_frame -> /oak/rgbd/points
+    base_footprint
+      `- base_link                 (chasis del rover; robot_state_publisher)
+           |-- camera_link ...     (RealSense D435, esquina delantera izquierda)
+           |     `- camera_depth_optical_frame -> /camera/camera/depth/color/points
+           |-- d415_link ...       (RealSense D415, esquina delantera derecha)
+           |     `- d415_depth_optical_frame   -> /d415/d415/depth/color/points
+           `- fl/fr/rl/rr steering + wheel links
 
-Por defecto la RealSense mira a la IZQUIERDA (+Y) y la OAK-D a la DERECHA (-Y).
-Cambialo con realsense_side:=right (entonces la OAK-D pasa a la izquierda).
+Las poses de las dos camaras viven en el URDF (rover.urdf.xacro), no aqui: los
+links se llaman igual que los frames raiz que publica cada driver, asi que el
+robot_state_publisher ya les da padre y no hacen falta static_transform_publisher.
+Para re-apuntar una camara, edita las propiedades mount_*/cam_pitch/*_splay del
+xacro.
+
+Las dos RealSense usan el mismo driver, asi que se distinguen por ``device_type``
+(d435 / d415) y corren con nombre/namespace distintos para no pisarse los topics
+ni los frames.
 
 Ejemplos:
   ros2 launch robot_pointcloud robot_pointcloud.launch.py
-  ros2 launch robot_pointcloud robot_pointcloud.launch.py realsense_side:=right
+  ros2 launch robot_pointcloud robot_pointcloud.launch.py d415:=false
+  ros2 launch robot_pointcloud robot_pointcloud.launch.py d435:=false
   ros2 launch robot_pointcloud robot_pointcloud.launch.py rviz:=false
 """
 
@@ -25,109 +36,119 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import (
+    DeclareLaunchArgument,
+    GroupAction,
+    IncludeLaunchDescription,
+    OpaqueFunction,
+    ResetLaunchConfigurations,
+)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.descriptions import ParameterValue
 
-# Media-anchura del chasis + un pequeno margen: a esa Y se montan las camaras.
-# Debe casar con body_width (0.43) del urdf/robot_chassis.urdf.xacro:
-# media anchura = 0.43/2 = 0.215, + ~0.015 de margen para quedar en la cara exterior.
-MOUNT_Y = 0.23
-HALF_PI = 1.5707963267948966  # 90 grados
-
 
 def launch_setup(context, *args, **kwargs):
     pkg = get_package_share_directory("robot_pointcloud")
     rs_pkg = get_package_share_directory("realsense2_camera")
-    oak_pkg = get_package_share_directory("depthai_ros_driver_v3")
 
-    xacro_file = os.path.join(pkg, "urdf", "robot_chassis.urdf.xacro")
-    oak_params = os.path.join(pkg, "config", "oak_pointcloud.yaml")
+    xacro_file = os.path.join(pkg, "urdf", "rover.urdf.xacro")
     rviz_config = os.path.join(pkg, "rviz", "robot_pointcloud.rviz")
 
-    # --- Lado de cada camara -------------------------------------------------
-    # La camara apunta a lo largo del eje X de su frame "_link"; girando ese
-    # frame con yaw=+90 deg el X mira a +Y (izquierda) y con yaw=-90 deg a -Y.
-    realsense_side = LaunchConfiguration("realsense_side").perform(context)
-    if realsense_side == "right":
-        rs_y, rs_yaw = -MOUNT_Y, -HALF_PI
-        oak_y, oak_yaw = MOUNT_Y, HALF_PI
-    else:  # left (por defecto)
-        rs_y, rs_yaw = MOUNT_Y, HALF_PI
-        oak_y, oak_yaw = -MOUNT_Y, -HALF_PI
-
-    # --- Chasis: robot_state_publisher --------------------------------------
-    # Publica el modelo en /chassis_description (no en /robot_description) para
-    # no chocar con el robot_state_publisher interno de la OAK-D. La TF de
-    # base_link igual sale a /tf_static normalmente.
+    # --- Rover: robot_state_publisher ---------------------------------------
+    # Publica el modelo en /robot_description y la TF de todo el rover, incluidas
+    # base_link -> camera_link y base_link -> d415_link (los joints fijos de las
+    # camaras del xacro).
     robot_description = ParameterValue(
         Command(["xacro ", xacro_file]), value_type=str
     )
-    chassis_rsp = Node(
+    rover_rsp = Node(
         package="robot_state_publisher",
         executable="robot_state_publisher",
-        name="chassis_state_publisher",
+        name="robot_state_publisher",
         output="screen",
         parameters=[{"robot_description": robot_description}],
-        remappings=[("robot_description", "chassis_description")],
+    )
+    # Las ruedas y la direccion son joints moviles: sin nadie que publique
+    # /joint_states, robot_state_publisher no emitiria su TF. Aqui no hay control
+    # real, asi que publicamos todo a cero (rover parado, ruedas rectas).
+    joint_states = Node(
+        package="joint_state_publisher",
+        executable="joint_state_publisher",
+        name="joint_state_publisher",
+        output="screen",
     )
 
-    # --- RealSense D435 ------------------------------------------------------
+    # --- RealSense (comun a las dos) -----------------------------------------
+    # rs_launch.py avisa por pantalla de toda launch configuration heredada que
+    # no sea un parametro suyo, e imprime ademas la lista entera de parametros
+    # soportados: con nuestros argumentos propios eso llena la consola de ruido
+    # por cada camara. Por eso cada include va dentro de un GroupAction con el
+    # scope limpio (ResetLaunchConfigurations) y le pasamos los argumentos ya
+    # resueltos a texto, que sobreviven al reset.
+    arg = lambda name: LaunchConfiguration(name).perform(context)  # noqa: E731
+
+    def realsense_driver(extra_args, condition=None):
+        return GroupAction(
+            actions=[
+                ResetLaunchConfigurations(),
+                IncludeLaunchDescription(
+                    PythonLaunchDescriptionSource(
+                        os.path.join(rs_pkg, "launch", "rs_launch.py")
+                    ),
+                    launch_arguments={
+                        "pointcloud.enable": "true",
+                        "pointcloud.ordered_pc": "true",
+                        "enable_color": "true",
+                        "enable_depth": "true",
+                        # align_depth produce un topic de profundidad alineada
+                        # extra y es caro en CPU; la nube a color NO lo necesita
+                        # (el filtro pointcloud ya mapea el color con las
+                        # extrinsics depth->color). Off por defecto.
+                        "align_depth.enable": arg("align_depth"),
+                        **extra_args,
+                    }.items(),
+                ),
+            ],
+            condition=condition,
+        )
+
+    # --- RealSense D435 (esquina delantera izquierda) ------------------------
     # Driver con la nube de puntos a color habilitada (igual que realsense_pointcloud).
-    realsense = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(rs_pkg, "launch", "rs_launch.py")
-        ),
-        launch_arguments={
-            "pointcloud.enable": "true",
-            "pointcloud.ordered_pc": "true",
-            "enable_color": "true",
-            "enable_depth": "true",
-            # align_depth produce un topic de profundidad alineada extra y es
-            # caro en CPU; la nube a color NO lo necesita (el filtro pointcloud
-            # ya mapea el color con las extrinsics depth->color). Off por defecto.
-            "align_depth.enable": LaunchConfiguration("align_depth"),
+    # Conserva el nombre/namespace por defecto ("camera"), de ahi que sus topics
+    # sean /camera/camera/... y su frame raiz camera_link, que es el link que el
+    # URDF cuelga de la esquina delantera izquierda del chasis.
+    d435 = realsense_driver(
+        {
+            # Con dos RealSense conectadas hay que decirle a cada driver cual
+            # coger; device_type es una regex sobre el nombre del dispositivo.
+            "device_type": arg("rs_device_type"),
+            "serial_no": arg("rs_serial_no"),
             # Perfiles fijos y ligeros: bajar resolucion/fps reduce ancho de
             # banda USB y latencia. Subelos si necesitas mas densidad/detalle.
-            "depth_module.depth_profile": LaunchConfiguration("rs_depth_profile"),
-            "rgb_camera.color_profile": LaunchConfiguration("rs_color_profile"),
-        }.items(),
-    )
-    # La RealSense publica camera_link como raiz (sin padre): lo colgamos del chasis.
-    realsense_tf = Node(
-        package="tf2_ros",
-        executable="static_transform_publisher",
-        name="base_to_realsense",
-        arguments=[
-            "--x", "0.0", "--y", str(rs_y), "--z", "0.0",
-            "--yaw", str(rs_yaw), "--pitch", "0.0", "--roll", "0.0",
-            "--frame-id", "base_link",
-            "--child-frame-id", "camera_link",
-        ],
+            "depth_module.depth_profile": arg("rs_depth_profile"),
+            "rgb_camera.color_profile": arg("rs_color_profile"),
+        },
+        condition=IfCondition(LaunchConfiguration("d435")),
     )
 
-    # --- OAK-D --------------------------------------------------------------
-    # Su driver ya sabe colgarse de un parent_frame con una pose dada, asi que
-    # le pasamos base_link y el offset/giro hacia su lado.
-    oak = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(oak_pkg, "launch", "rgbd_pcl.launch.py")
-        ),
-        launch_arguments={
-            "name": "oak",
-            "params_file": oak_params,
-            "parent_frame": "base_link",
-            "cam_pos_x": "0.0",
-            "cam_pos_y": str(oak_y),
-            "cam_pos_z": "0.0",
-            "cam_roll": "0.0",
-            "cam_pitch": "0.0",
-            "cam_yaw": str(oak_yaw),
-            "use_rviz": "false",
-        }.items(),
+    # --- RealSense D415 (esquina delantera derecha) --------------------------
+    # Mismo driver que la D435, pero con name/namespace propios ("d415") para
+    # que no choquen ni los topics ni los frames: el driver prefija los frames
+    # con el camera_name, asi que salen d415_link y d415_depth_optical_frame,
+    # y la nube en /d415/d415/depth/color/points.
+    d415 = realsense_driver(
+        {
+            "camera_name": "d415",
+            "camera_namespace": "d415",
+            "device_type": arg("d415_device_type"),
+            "serial_no": arg("d415_serial_no"),
+            "depth_module.depth_profile": arg("d415_depth_profile"),
+            "rgb_camera.color_profile": arg("d415_color_profile"),
+        },
+        condition=IfCondition(LaunchConfiguration("d415")),
     )
 
     # --- RViz ---------------------------------------------------------------
@@ -140,22 +161,28 @@ def launch_setup(context, *args, **kwargs):
         output="screen",
     )
 
-    return [chassis_rsp, realsense, realsense_tf, oak, rviz]
+    return [rover_rsp, joint_states, d435, d415, rviz]
 
 
 def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument(
-                "realsense_side",
-                default_value="left",
-                choices=["left", "right"],
-                description="Lado al que mira la RealSense (la OAK-D va al opuesto).",
+                "d435",
+                default_value="true",
+                description="Arrancar la RealSense D435 (esquina delantera "
+                "izquierda); false si no esta conectada.",
+            ),
+            DeclareLaunchArgument(
+                "d415",
+                default_value="true",
+                description="Arrancar la RealSense D415 (esquina delantera "
+                "derecha); false si no esta conectada.",
             ),
             DeclareLaunchArgument(
                 "rviz",
                 default_value="true",
-                description="Abrir RViz con las dos nubes precargadas.",
+                description="Abrir RViz con el rover y las dos nubes precargadas.",
             ),
             DeclareLaunchArgument(
                 "align_depth",
@@ -166,12 +193,52 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "rs_depth_profile",
                 default_value="640x480x15",
-                description="Perfil de profundidad de la RealSense (WxHxFPS).",
+                description="Perfil de profundidad de la D435 (WxHxFPS).",
             ),
             DeclareLaunchArgument(
                 "rs_color_profile",
                 default_value="640x480x15",
-                description="Perfil de color de la RealSense (WxHxFPS).",
+                description="Perfil de color de la D435 (WxHxFPS).",
+            ),
+            DeclareLaunchArgument(
+                "d415_depth_profile",
+                default_value="640x480x15",
+                description="Perfil de profundidad de la D415 (WxHxFPS).",
+            ),
+            DeclareLaunchArgument(
+                "d415_color_profile",
+                default_value="640x480x15",
+                description="Perfil de color de la D415 (WxHxFPS).",
+            ),
+            # --- Como elige cada driver su camara --------------------------
+            # device_type es una regex (sin distinguir mayusculas) contra el
+            # nombre del dispositivo ("Intel RealSense D435"). Basta para dos
+            # modelos distintos; si algun dia montas dos camaras del MISMO
+            # modelo, fija los seriales (rs-enumerate-devices -s) con
+            # rs_serial_no / d415_serial_no.
+            DeclareLaunchArgument(
+                "rs_device_type",
+                default_value="d435",
+                description="Modelo de la camara izquierda (regex sobre el "
+                "nombre del dispositivo).",
+            ),
+            DeclareLaunchArgument(
+                "d415_device_type",
+                default_value="d415",
+                description="Modelo de la camara derecha (regex sobre el "
+                "nombre del dispositivo).",
+            ),
+            DeclareLaunchArgument(
+                "rs_serial_no",
+                default_value="",
+                description="Numero de serie de la D435 (vacio = cualquiera "
+                "que case con rs_device_type).",
+            ),
+            DeclareLaunchArgument(
+                "d415_serial_no",
+                default_value="",
+                description="Numero de serie de la D415 (vacio = cualquiera "
+                "que case con d415_device_type).",
             ),
             OpaqueFunction(function=launch_setup),
         ]

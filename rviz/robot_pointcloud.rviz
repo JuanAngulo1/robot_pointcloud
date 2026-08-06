@@ -6,8 +6,8 @@ Panels:
       Expanded:
         - /Global Options1
         - /Status1
-        - /RealSense1/Topic1
-        - /OAK-D1/Topic1
+        - /RealSense D4351/Topic1
+        - /RealSense D4151/Topic1
       Splitter Ratio: 0.5
     Tree Height: 900
   - Class: rviz_common/Views
@@ -19,7 +19,7 @@ Panels:
     Experimental: false
     Name: Time
     SyncMode: 0
-    SyncSource: RealSense
+    SyncSource: RealSense D435
 Visualization Manager:
   Class: ""
   Displays:
@@ -62,9 +62,9 @@ Visualization Manager:
         Durability Policy: Transient Local
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /chassis_description
+        Value: /robot_description
       Enabled: true
-      Name: Chassis
+      Name: Rover
       Visual Enabled: true
     - Alpha: 1
       Autocompute Intensity Bounds: true
@@ -84,7 +84,7 @@ Visualization Manager:
       Max Intensity: 4096
       Min Color: 0; 0; 0
       Min Intensity: 0
-      Name: RealSense
+      Name: RealSense D435
       Position Transformer: XYZ
       Selectable: true
       Size (Pixels): 3
@@ -117,7 +117,7 @@ Visualization Manager:
       Max Intensity: 4096
       Min Color: 0; 0; 0
       Min Intensity: 0
-      Name: OAK-D
+      Name: RealSense D415
       Position Transformer: XYZ
       Selectable: true
       Size (Pixels): 3
@@ -128,14 +128,14 @@ Visualization Manager:
         Durability Policy: Volatile
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /oak/rgbd/points
+        Value: /d415/d415/depth/color/points
       Use Fixed Frame: true
       Use rainbow: true
       Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: base_link
+    Fixed Frame: base_footprint
     Frame Rate: 30
   Name: root
   Tools:
@@ -153,7 +153,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 4.0
+      Distance: 3.5
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -162,7 +162,7 @@ Visualization Manager:
       Focal Point:
         X: 0
         Y: 0
-        Z: 0
+        Z: 0.35
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
