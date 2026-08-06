@@ -1,0 +1,808 @@
+<?xml version="1.0"?>
+<!--
+  my_robot.urdf
+  Flechongas chassis geometry + four_ws_ros2 control infrastructure.
+  Joint naming convention: fl/fr/rl/rr to match controllers.yaml and robot_control.py.
+  Steering axes normalised to (0,0,1) for clean position-controller compatibility.
+-->
+<robot name="venture_robot">
+
+  <!-- ========= BASE LINK (flechongas chassis) ========= -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.000160416109055955 -0.0649314497865727 0.0304861013708432" rpy="0 0 0"/>
+      <mass value="11.7706230525127"/>
+      <inertia ixx="0.129215876183876"
+               ixy="-7.61178620189745E-06"
+               ixz="-9.50558996839259E-06"
+               iyy="0.0802338683004981"
+               iyz="-0.000431050786639758"
+               izz="0.182819491308413"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/base_link.STL"/>
+      </geometry>
+      <material name="chassis_material">
+        <color rgba="0.752941 0.752941 0.752941 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/base_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="base_footprint"/>
+  <joint name="footprint_to_base" type="fixed">
+    <origin xyz="0 0 0.44" rpy="0 0 0"/>
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+  </joint>
+
+  <!-- ========= FRONT-LEFT STEERING (flechongas steering_1_link) ========= -->
+  <link name="fl_steering_link">
+    <inertial>
+      <origin xyz="0.0420103326508994 0.0014796134327002 -0.0663282560615691" rpy="0 0 0"/>
+      <mass value="0.391957835408328"/>
+      <inertia ixx="0.0026310938349221"
+               ixy="-4.92190518847102E-06"
+               ixz="0.000406691323938349"
+               iyy="0.00206485288448929"
+               iyz="2.17321843746847E-05"
+               izz="0.00109595250225846"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_1_link.STL"/>
+      </geometry>
+      <material name="steering_material">
+        <color rgba="0.752941 0.752941 0.752941 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_1_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="fl_steering_joint" type="revolute">
+    <origin xyz="-0.27793 -0.59024 -0.12374" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="fl_steering_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.65" upper="0.65" effort="10" velocity="1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= FRONT-LEFT WHEEL (flechongas wheel_1_link) ========= -->
+  <link name="fl_wheel_link">
+    <inertial>
+      <origin xyz="-7.56565132764564E-07 -1.40413472626832E-07 0.0108460305753022" rpy="0 0 0"/>
+      <mass value="3.20654465937058"/>
+      <inertia ixx="0.0294059542177637"
+               ixy="-1.18003437645893E-07"
+               ixz="3.08740636803992E-10"
+               iyy="0.0294061776213937"
+               iyz="3.20363962427961E-08"
+               izz="0.0548068015871735"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_1_link.STL"/>
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_1_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="fl_wheel_joint" type="continuous">
+    <origin xyz="-0.0038248 0.0030536 -0.16648" rpy="-0.0049544 1.5707 0"/>
+    <parent link="fl_steering_link"/>
+    <child link="fl_wheel_link"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= FRONT-RIGHT STEERING (flechongas steering_2_link) ========= -->
+  <link name="fr_steering_link">
+    <inertial>
+      <origin xyz="-0.0420101310800132 0.000903441844099018 -0.0663387333086257" rpy="0 0 0"/>
+      <mass value="0.391957835408326"/>
+      <inertia ixx="0.00263108967872973"
+               ixy="1.02992543793615E-05"
+               ixz="-0.000406590604361624"
+               iyy="0.00206516561233499"
+               iyz="1.32526773300257E-05"
+               izz="0.00109564393060512"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_2_link.STL"/>
+      </geometry>
+      <material name="steering_material">
+        <color rgba="0.752941 0.752941 0.752941 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_2_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="fr_steering_joint" type="revolute">
+    <origin xyz="0.27793 -0.59035 -0.12349" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="fr_steering_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.65" upper="0.65" effort="10" velocity="1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= FRONT-RIGHT WHEEL (flechongas wheel_2_link) ========= -->
+  <link name="fr_wheel_link">
+    <inertial>
+      <origin xyz="-7.10383719182417E-07 -5.97489060061296E-07 -0.0108462156119253" rpy="0 0 0"/>
+      <mass value="3.20657319374357"/>
+      <inertia ixx="0.0294095253017718"
+               ixy="-1.10104139278418E-07"
+               ixz="-4.07257244218097E-09"
+               iyy="0.0294097221514062"
+               iyz="2.23874075629687E-08"
+               izz="0.0548132581597625"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_2_link.STL"/>
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_2_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="fr_wheel_joint" type="continuous">
+    <origin xyz="0.0058248 0.0030198 -0.16648" rpy="-0.0056981 1.5707 0"/>
+    <parent link="fr_steering_link"/>
+    <child link="fr_wheel_link"/>
+    <axis xyz="0 0 -1"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= REAR-RIGHT STEERING (flechongas steering_3_link) ========= -->
+  <link name="rr_steering_link">
+    <inertial>
+      <origin xyz="-0.0420103584808225 0.000938966110630157 -0.0663380959968434" rpy="0 0 0"/>
+      <mass value="0.391957835408329"/>
+      <inertia ixx="0.00263109435606608"
+               ixy="9.82089795058569E-06"
+               ixz="-0.00040660254572214"
+               iyy="0.00206514859854006"
+               iyz="1.35963466846973E-05"
+               izz="0.00109565626706372"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_3_link.STL"/>
+      </geometry>
+      <material name="steering_material">
+        <color rgba="0.752941 0.752941 0.752941 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_3_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rr_steering_joint" type="revolute">
+    <origin xyz="0.27793 0.40873 -0.10556" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="rr_steering_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.65" upper="0.65" effort="10" velocity="1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= REAR-RIGHT WHEEL (flechongas wheel_3_link) ========= -->
+  <link name="rr_wheel_link">
+    <inertial>
+      <origin xyz="-9.72037835667017E-07 -5.18325356385629E-05 0.0108459528409753" rpy="0 0 0"/>
+      <mass value="3.20655194443275"/>
+      <inertia ixx="0.0294059446473332"
+               ixy="1.52345610333546E-07"
+               ixz="1.88604663008723E-08"
+               iyy="0.0294067471488525"
+               iyz="-0.000123263019647789"
+               izz="0.0548061683438143"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_3_link.STL"/>
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_3_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rr_wheel_joint" type="continuous">
+    <origin xyz="0.0038248 0.0030052 -0.16648" rpy="1.5708 -1.5529 -1.5708"/>
+    <parent link="rr_steering_link"/>
+    <child link="rr_wheel_link"/>
+    <axis xyz="0 -0.0048533 0.99999"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= REAR-LEFT STEERING (flechongas steering_4_link) ========= -->
+  <link name="rl_steering_link">
+    <inertial>
+      <origin xyz="0.0420111075227282 0.00121325415663942 -0.0663331720678834" rpy="0 0 0"/>
+      <mass value="0.391957835408331"/>
+      <inertia ixx="0.00263110385121243"
+               ixy="-8.50943087606919E-06"
+               ixz="0.000406641294699458"
+               iyy="0.00206493804267546"
+               iyz="1.9154596336742E-05"
+               izz="0.00109585732778198"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_4_link.STL"/>
+      </geometry>
+      <material name="steering_material">
+        <color rgba="0.752941 0.752941 0.752941 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/steering_4_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rl_steering_joint" type="revolute">
+    <origin xyz="-0.27793 0.40883 -0.10531" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="rl_steering_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.65" upper="0.65" effort="10" velocity="1.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= REAR-LEFT WHEEL (flechongas wheel_4_link) ========= -->
+  <link name="rl_wheel_link">
+    <inertial>
+      <origin xyz="8.75632544472538E-07 -1.54830331171585E-05 -0.0108459754422417" rpy="0 0 0"/>
+      <mass value="3.20654853063983"/>
+      <inertia ixx="0.0294058925013548"
+               ixy="9.96244309886735E-08"
+               ixz="5.43209528716004E-09"
+               iyy="0.0294062494341101"
+               iyz="3.51867545345498E-05"
+               izz="0.0548067177825156"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_4_link.STL"/>
+      </geometry>
+      <material name="wheel_material">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/wheel_4_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rl_wheel_joint" type="continuous">
+    <origin xyz="-0.0058249 0.0030806 -0.16648" rpy="1.5708 -1.5523 -1.5708"/>
+    <parent link="rl_steering_link"/>
+    <child link="rl_wheel_link"/>
+    <axis xyz="0 -0.0013861 -1"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= ROS2 CONTROL ========= -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <!-- Wheel velocity interfaces -->
+    <joint name="fl_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="fr_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="rl_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="rr_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+
+    <!-- Steering position interfaces -->
+    <joint name="fl_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="fr_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rl_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rr_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+
+  <!-- ========= GAZEBO FORTRESS PLUGIN ========= -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>/home/ceres/four_ws_ros2/src/gazebo_simulation/models/rs_robot/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- ========= NAVIGATION BASE FRAME ========= -->
+  <!--
+    base_nav_link: a virtual frame aligned so that +X points in the robot's
+    actual forward direction (-Y in base_link / URDF CAD frame).
+    Nav2 and robot_localization use this frame so that cmd_vel.linear.x > 0
+    correctly means "drive forward".
+    Rotation: rpy="0 0 -1.5708" → child +X = parent -Y (robot forward) ✓
+  -->
+  <link name="base_nav_link"/>
+  <joint name="base_nav_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.5708"/>
+    <parent link="base_link"/>
+    <child link="base_nav_link"/>
+  </joint>
+
+  <!-- ========= IMU SENSOR ========= -->
+  <link name="imu_link">
+    <inertial>
+      <mass value="0.01"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <!-- Centred on the chassis, at base_link origin height -->
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <topic>imu</topic>
+      <enable_metrics>false</enable_metrics>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.009</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.009</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.009</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.021</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.021</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.021</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- ========= GPS / NAVSAT SENSOR ========= -->
+  <link name="gps_link">
+    <inertial>
+      <mass value="0.01"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="gps_joint" type="fixed">
+    <!-- Top of the chassis, robot centre -->
+    <origin xyz="0 0 0.15" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="gps_link"/>
+  </joint>
+
+  <gazebo reference="gps_link">
+    <sensor name="navsat_sensor" type="navsat">
+      <always_on>true</always_on>
+      <update_rate>1</update_rate>
+      <topic>navsat</topic>
+      <enable_metrics>false</enable_metrics>
+      <navsat>
+        <!--
+          Position noise = standstill jitter.  Ignition's NavSat system adds an
+          independent Gaussian draw to every fix, so stddev is exactly the ±error
+          you see when parked.  Values below model an RTK fix (matches the
+          gps_base_station RTK package).  For a perfectly clean fix set both
+          stddev to 0 (or delete the <noise> tags); for a consumer GPS use
+          ~0.5 / 1.0 again.
+        -->
+        <position_sensing>
+          <horizontal>
+            <noise type="gaussian"><mean>0</mean><stddev>0.00001</stddev></noise>
+          </horizontal>
+          <vertical>
+            <noise type="gaussian"><mean>0</mean><stddev>0.00001</stddev></noise>
+          </vertical>
+        </position_sensing>
+        <velocity_sensing>
+          <horizontal>
+            <noise type="gaussian"><mean>0</mean><stddev>0.05</stddev></noise>
+          </horizontal>
+          <vertical>
+            <noise type="gaussian"><mean>0</mean><stddev>0.05</stddev></noise>
+          </vertical>
+        </velocity_sensing>
+      </navsat>
+    </sensor>
+  </gazebo>
+
+  <!-- ========= ODOMETRY PUBLISHER (Ignition ground-truth odom) ========= -->
+  <!--
+    Publishes nav_msgs/Odometry derived from Gazebo physics velocity on
+    /model/venture_robot/odometry (Ignition transport), bridged to
+    /wheel_odom in ROS 2 and fed into the local EKF.
+  -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-odometry-publisher-system"
+            name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_publish_frequency>20</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+  <!-- ========= DEPTH CAMERA #1 — FRONT-LEFT CORNER (RealSense D435-like) ========= -->
+  <!--
+    Physical placement (front-left corner, looking forward + down):
+      - Over the front-left corner of the chassis (x≈−0.27, y≈−0.62), 0.08 m
+        above base_link origin (≈0.52 m above ground, clears the wheels).
+      - rpy = "0 0.5236 −2.2253":
+          * yaw −127.5° = forward (−90°) splayed 37.5° outward (left).  The two
+            corner cameras are independent depth sensors, so overlapping their
+            FOVs adds no stereo/detection benefit — it just duplicates the view.
+            37.5° splay tiles them side-by-side, leaving only ~12° overlap
+            straddling dead-ahead (safety seam, no forward blind spot) and
+            widening combined horizontal coverage to ≈162° (vs 117° at 15°).
+          * pitch +30° tilts the optical axis (link +X) 30° downward to see the
+            near front path close to the rover.
+        To re-aim: pitch = downward tilt; yaw = −90° ∓ outward-splay.
+    Sensor characteristics (per request):
+      - RGBD camera: publishes colour image, depth image and point cloud.
+      - Horizontal FOV = 87° (1.5184 rad); vertical FOV = 58°.
+        Gazebo has no vertical-FOV field — it is set via the image aspect ratio:
+        height/width = tan(29°)/tan(43.5°) ≈ 0.584 → 640×374 gives 87°×58°.
+      - Depth range (clip): 0.3 m – 9 m.
+      - Update rate: 30 Hz.
+    Topic bridging (see robot_sim.launch.py):
+      Ignition → ROS2 via ros_gz_bridge:
+        /depth_camera/image          → sensor_msgs/Image
+        /depth_camera/camera_info    → sensor_msgs/CameraInfo
+        /depth_camera/depth_image    → sensor_msgs/Image
+        /depth_camera/points         → sensor_msgs/PointCloud2
+  -->
+  <link name="depth_camera_link">
+    <inertial>
+      <mass value="0.072"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="5.0e-5" ixy="0" ixz="0"
+               iyy="5.0e-5" iyz="0"
+               izz="5.0e-5"/>
+    </inertial>
+    <!-- Camera housing: roughly matches a D435 footprint (25 × 90 × 25 mm) -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.090 0.025"/>
+      </geometry>
+      <material name="camera_body">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.090 0.025"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="depth_camera_joint" type="fixed">
+    <!-- Front-left corner, 0.08 m above base_link, 30° down, 37.5° splay outward -->
+    <origin xyz="-0.27 -0.62 0.08" rpy="0 0.5236 -2.2253"/>
+    <parent link="base_link"/>
+    <child link="depth_camera_link"/>
+  </joint>
+
+  <!-- Gazebo Fortress / Ignition sensor definition -->
+  <gazebo reference="depth_camera_link">
+    <sensor name="depth_camera" type="rgbd_camera">
+      <always_on>1</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+      <!-- Base topic; sub-topics: /image, /depth_image, /points, /camera_info -->
+      <topic>depth_camera</topic>
+      <camera name="depth_camera">
+        <!-- 87° horizontal; vertical FOV = 58° comes from the 640×374 aspect -->
+        <horizontal_fov>1.5184</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>374</height>
+        </image>
+        <clip>
+          <near>0.3</near>
+          <far>9.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- ========= 360° LiDAR (RPLidar-style 2D scanner) ========= -->
+  <!--
+    Placement:
+      - Mast-mounted on top of the chassis, centred on X/Y.
+      - 0.35 m above base_link origin (≈0.79 m above ground) so the 360°
+        sweep clears the chassis as much as possible.
+    Sensor characteristics:
+      - gpu_lidar, full 360° horizontal field of view (−π … +π).
+      - 360 samples (1° angular resolution), single vertical ray (2D scan).
+      - Range: 0.2 m – 30 m, 10 Hz.
+    Topic bridging (see robot_sim.launch.py):
+      Ignition → ROS2 via ros_gz_bridge:
+        /scan         → sensor_msgs/LaserScan
+        /scan/points  → sensor_msgs/PointCloud2
+  -->
+  <link name="lidar_link">
+    <inertial>
+      <mass value="0.1"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1.0e-4" ixy="0" ixz="0"
+               iyy="1.0e-4" iyz="0"
+               izz="1.0e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.04" length="0.05"/>
+      </geometry>
+      <material name="lidar_body">
+        <color rgba="0.05 0.05 0.05 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.04" length="0.05"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <!-- Top-centre mast, 0.35 m above base_link -->
+    <origin xyz="0 0 0.35" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+  </joint>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <always_on>1</always_on>
+      <update_rate>10</update_rate>
+      <visualize>true</visualize>
+      <!-- Base topic; sub-topic /points carries the PointCloud2 -->
+      <topic>scan</topic>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.141592653589793</min_angle>
+            <max_angle>3.141592653589793</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.2</min>
+          <max>30.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ========= DEPTH CAMERA #2 — FRONT-RIGHT CORNER ========= -->
+  <!--
+    Placement (front-right corner, looking forward + down — mirror of camera #1):
+      - Over the front-right corner of the chassis (x≈+0.27, y≈−0.62), 0.08 m
+        above base_link origin.
+      - rpy = "0 0.5236 −0.9163":
+          * yaw −52.5° = forward (−90°) splayed 37.5° outward (right) — mirror
+            of camera #1 (~12° forward overlap, ≈162° combined coverage).
+          * pitch +30° tilts the optical axis 30° downward (near front path).
+      - To re-aim this camera, change only depth_camera2_joint origin/rpy.
+    Sensor characteristics:
+      - Depth range (clip): 0.3 m – 12 m.
+      - Horizontal FOV: 1.204 rad ≈ 69° (vertical ≈ 54.5° from the 640×480 aspect).
+      - RGBD camera: colour image, depth image and point cloud, 30 Hz.
+      NOTE: these still differ from camera #1 (87°×58°, 0.3–9 m). Match them if
+      you want an identical front pair.
+    Topic bridging (see robot_sim.launch.py):
+      Ignition → ROS2 via ros_gz_bridge:
+        /depth_camera2/image          → sensor_msgs/Image
+        /depth_camera2/camera_info    → sensor_msgs/CameraInfo
+        /depth_camera2/depth_image    → sensor_msgs/Image
+        /depth_camera2/points         → sensor_msgs/PointCloud2
+  -->
+  <link name="depth_camera2_link">
+    <inertial>
+      <mass value="0.072"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="5.0e-5" ixy="0" ixz="0"
+               iyy="5.0e-5" iyz="0"
+               izz="5.0e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.090 0.025"/>
+      </geometry>
+      <material name="camera_body2">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.090 0.025"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="depth_camera2_joint" type="fixed">
+    <!-- Front-right corner, 0.08 m above base_link, 30° down, 15° splay outward -->
+    <origin xyz="0.27 -0.62 0.08" rpy="0 0.5236 -1.3090"/>
+    <parent link="base_link"/>
+    <child link="depth_camera2_link"/>
+  </joint>
+
+  <gazebo reference="depth_camera2_link">
+    <sensor name="depth_camera2" type="rgbd_camera">
+      <always_on>1</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+      <!-- Base topic; sub-topics: /image, /depth_image, /points, /camera_info -->
+      <topic>depth_camera2</topic>
+      <camera name="depth_camera2">
+        <horizontal_fov>1.204</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+        </image>
+        <clip>
+          <near>0.3</near>
+          <far>12.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+</robot>

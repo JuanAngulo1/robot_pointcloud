@@ -1,0 +1,205 @@
+<?xml version="1.0"?>
+<!--
+  rover.urdf.xacro
+  =================
+  Modelo del rover (chasis flechongas + 4 ruedas directrices) con las DOS camaras
+  de profundidad montadas en las esquinas delanteras:
+
+      camera_link  -> Intel RealSense D435  (esquina delantera IZQUIERDA)
+      d415_link    -> Intel RealSense D415  (esquina delantera DERECHA)
+
+  De donde salen los numeros: geometria y poses copiadas tal cual de
+  urdf/my_robot.urdf (el URDF de simulacion del rover). Aqui NO van los sensores
+  de Gazebo, ni ros2_control, ni el lidar/IMU/GPS: este paquete solo publica la
+  TF del rover y cuelga de ella las dos camaras REALES, cuyos drivers ya publican
+  sus propios frames opticos y sus nubes de puntos.
+
+  Los links de las camaras se llaman igual que los frames raiz que publica el
+  driver de realsense2_camera (camera_link y d415_link), asi que el
+  robot_state_publisher de este URDF ya les da padre: no hacen falta
+  static_transform_publisher.
+
+  Convencion de ejes de base_link (viene del CAD, ojo):
+      +X = derecha del rover      -Y = ADELANTE      +Z = arriba
+  Por eso los yaw de las camaras rondan -90 grados: -90 es "recto al frente".
+
+  Solo visuales: sin <inertial> ni <collision> porque nada de este paquete
+  simula fisica. Para la version con inercias y sensores de Gazebo, ver
+  urdf/my_robot.urdf.
+-->
+<robot name="venture_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="mesh_dir" value="package://robot_pointcloud/urdf/assets"/>
+
+  <material name="chassis_material">
+    <color rgba="0.752941 0.752941 0.752941 1"/>
+  </material>
+  <material name="wheel_material">
+    <color rgba="0.1 0.1 0.1 1"/>
+  </material>
+  <material name="camera_material">
+    <color rgba="0.05 0.05 0.05 1"/>
+  </material>
+
+  <!-- ========================= COMO SE MONTAN LAS CAMARAS =========================
+    Ambas van sobre la cara superior del chasis, en las esquinas delanteras, con la
+    misma altura y el mismo cabeceo; solo cambia hacia donde abren (splay).
+
+      mount_x/mount_y : esquina delantera (+X derecha, -Y adelante)
+      mount_z         : 0.08 m sobre el origen de base_link  (~0.52 m del suelo,
+                        libra las ruedas)
+      cam_pitch       : +30 grados = eje optico inclinado hacia ABAJO, para ver el
+                        camino cercano justo delante del rover
+      cam_splay       : cuanto se abre cada camara hacia SU lado respecto de
+                        "recto al frente" (yaw = -90 grados)
+
+    Para re-apuntarlas cambia SOLO estas propiedades.
+
+    El par es SIMETRICO: las dos con el mismo splay (15 grados), la D435 hacia la
+    izquierda y la D415 hacia la derecha, asi que la escena queda espejada
+    respecto del eje longitudinal del rover. Con 15 grados las dos se solapan
+    bastante al frente (no hay punto ciego delante) a costa de menos cobertura
+    lateral; subir cam_splay abre el abanico y reduce el solape.
+    (En my_robot.urdf la pareja NO era simetrica: 37.5 grados la #1 y 15 la #2.)
+  ============================================================================= -->
+  <xacro:property name="mount_x"     value="0.27"/>
+  <xacro:property name="mount_y"     value="-0.62"/>
+  <xacro:property name="mount_z"     value="0.08"/>
+  <xacro:property name="cam_pitch"   value="${radians(30)}"/>
+  <xacro:property name="cam_splay"   value="${radians(15)}"/>
+  <!-- yaw base: -90 grados = mirando al frente (-Y) -->
+  <xacro:property name="fwd_yaw"     value="${-pi/2}"/>
+
+  <!--
+    Caja del cuerpo de la camara. El eje optico es el +X del link, asi que el
+    lado largo (la barra de lentes) va en Y y el alto en Z.
+      D435: 90 x 25 x 25 mm    D415: 99 x 20 x 23 mm
+  -->
+  <xacro:macro name="camera_body" params="name size">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${size}"/>
+        </geometry>
+        <material name="camera_material"/>
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <!-- Una esquina del rover: link de direccion + rueda colgando de el. -->
+  <xacro:macro name="corner" params="prefix steering_mesh wheel_mesh
+                                     steering_xyz wheel_xyz wheel_rpy wheel_axis">
+    <link name="${prefix}_steering_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_dir}/${steering_mesh}"/>
+        </geometry>
+        <material name="chassis_material"/>
+      </visual>
+    </link>
+
+    <joint name="${prefix}_steering_joint" type="revolute">
+      <origin xyz="${steering_xyz}" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="${prefix}_steering_link"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-0.65" upper="0.65" effort="10" velocity="1.0"/>
+    </joint>
+
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_dir}/${wheel_mesh}"/>
+        </geometry>
+        <material name="wheel_material"/>
+      </visual>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <origin xyz="${wheel_xyz}" rpy="${wheel_rpy}"/>
+      <parent link="${prefix}_steering_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <axis xyz="${wheel_axis}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ========================= CHASIS ========================= -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="${mesh_dir}/base_link.STL"/>
+      </geometry>
+      <material name="chassis_material"/>
+    </visual>
+  </link>
+
+  <!-- Proyeccion del chasis en el suelo: base_link va 0.44 m por encima. -->
+  <link name="base_footprint"/>
+  <joint name="footprint_to_base" type="fixed">
+    <origin xyz="0 0 0.44" rpy="0 0 0"/>
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+  </joint>
+
+  <!-- ========================= RUEDAS ========================= -->
+  <xacro:corner prefix="fl" steering_mesh="steering_1_link.STL" wheel_mesh="wheel_1_link.STL"
+                steering_xyz="-0.27793 -0.59024 -0.12374"
+                wheel_xyz="-0.0038248 0.0030536 -0.16648"
+                wheel_rpy="-0.0049544 1.5707 0"
+                wheel_axis="0 0 1"/>
+
+  <xacro:corner prefix="fr" steering_mesh="steering_2_link.STL" wheel_mesh="wheel_2_link.STL"
+                steering_xyz="0.27793 -0.59035 -0.12349"
+                wheel_xyz="0.0058248 0.0030198 -0.16648"
+                wheel_rpy="-0.0056981 1.5707 0"
+                wheel_axis="0 0 -1"/>
+
+  <xacro:corner prefix="rr" steering_mesh="steering_3_link.STL" wheel_mesh="wheel_3_link.STL"
+                steering_xyz="0.27793 0.40873 -0.10556"
+                wheel_xyz="0.0038248 0.0030052 -0.16648"
+                wheel_rpy="1.5708 -1.5529 -1.5708"
+                wheel_axis="0 -0.0048533 0.99999"/>
+
+  <xacro:corner prefix="rl" steering_mesh="steering_4_link.STL" wheel_mesh="wheel_4_link.STL"
+                steering_xyz="-0.27793 0.40883 -0.10531"
+                wheel_xyz="-0.0058249 0.0030806 -0.16648"
+                wheel_rpy="1.5708 -1.5523 -1.5708"
+                wheel_axis="0 -0.0013861 -1"/>
+
+  <!-- ============== CAMARA 1: RealSense D435, esquina delantera IZQUIERDA ==============
+    Frames y topics del driver (camera_name por defecto = "camera"):
+        camera_link
+          `- camera_depth_optical_frame -> /camera/camera/depth/color/points
+    FOV real del sensor de profundidad: 87 x 58 grados, alcance util 0.3 - 9 m.
+  ================================================================================== -->
+  <xacro:camera_body name="camera_link" size="0.025 0.090 0.025"/>
+
+  <joint name="base_to_camera" type="fixed">
+    <origin xyz="${-mount_x} ${mount_y} ${mount_z}"
+            rpy="0 ${cam_pitch} ${fwd_yaw - cam_splay}"/>
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+  </joint>
+
+  <!-- ============== CAMARA 2: RealSense D415, esquina delantera DERECHA ==============
+    El driver corre con camera_name/namespace = "d415", asi que prefija sus frames
+    y no choca con la D435:
+        d415_link
+          `- d415_depth_optical_frame -> /d415/d415/depth/color/points
+    FOV real del sensor de profundidad: 65 x 40 grados, alcance util 0.3 - 10 m
+    (mas estrecho y mas largo que la D435).
+  ================================================================================ -->
+  <xacro:camera_body name="d415_link" size="0.020 0.099 0.023"/>
+
+  <joint name="base_to_d415" type="fixed">
+    <origin xyz="${mount_x} ${mount_y} ${mount_z}"
+            rpy="0 ${cam_pitch} ${fwd_yaw + cam_splay}"/>
+    <parent link="base_link"/>
+    <child link="d415_link"/>
+  </joint>
+
+</robot>

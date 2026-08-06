@@ -1,0 +1,553 @@
+<?xml version="1.0"?>
+<robot name="venture_robot">
+
+  <!-- ========= MATERIAL DEFINITIONS ========= -->
+  <material name="black">
+    <color rgba="0 0 0 1"/>
+  </material>
+  <!-- ========================================= -->
+
+  <link name="mainbody">
+    <inertial>
+      <origin xyz="-0.00982519 -0.0819632 0.368383" rpy="0 0 0"/>
+      <mass value="15.476"/>
+      <inertia ixx="0.834347" ixy="0.000533583" ixz="-0.00099361" iyy="0.64461" iyz="-0.0341748" izz="1.40138"/>
+    </inertial>
+    <!-- Part simplified_part -->
+    <visual>
+      <origin xyz="-0.351597 -0.100038 0.505552" rpy="1.5708 0.00161407 3.14159"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part.stl"/>
+      </geometry>
+      <material name="simplified_part_material">
+        <color rgba="0.972549 0.529412 0.00392157 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.351597 -0.100038 0.505552" rpy="1.5708 0.00161407 3.14159"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part mainbody -->
+    <visual>
+      <origin xyz="-0.00990502 -0.0301066 0.327212" rpy="1.56918 -5.96745e-16 1.5708"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/mainbody.stl"/>
+      </geometry>
+      <material name="mainbody_material">
+        <color rgba="0.866667 0.909804 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.00990502 -0.0301066 0.327212" rpy="1.56918 -5.96745e-16 1.5708"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/mainbody.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part simplified_part_2 -->
+    <visual>
+      <origin xyz="0.33121 0.150953 0.506654" rpy="1.5708 -0.00161407 -4.25105e-15"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part.stl"/>
+      </geometry>
+      <material name="simplified_part_2_material">
+        <color rgba="0.972549 0.529412 0.00392157 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.33121 0.150953 0.506654" rpy="1.5708 -0.00161407 -4.25105e-15"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Link simplified_part -->
+  <link name="simplified_part">
+    <inertial>
+      <origin xyz="0.00015676 0.0213876 -0.0941408" rpy="0 0 0"/>
+      <mass value="1.35586"/>
+      <inertia ixx="0.00620873" ixy="1.37755e-06" ixz="8.13489e-06" iyy="0.00806287" iyz="6.03917e-05" izz="0.00385995"/>
+    </inertial>
+    <!-- Part simplified_part_3 -->
+    <visual>
+      <origin xyz="5.55112e-17 0.0451777 -0.13" rpy="1.5708 1.66221e-20 1.44019e-17"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+      <material name="simplified_part_3_material">
+        <color rgba="0.647059 0.619608 0.588235 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="5.55112e-17 0.0451777 -0.13" rpy="1.5708 1.66221e-20 1.44019e-17"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part simplified_part_4 -->
+    <visual>
+      <origin xyz="-5.55112e-17 -0.00952227 -0.13" rpy="-3.14159 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+      <material name="simplified_part_4_material">
+        <color rgba="0.113725 0.113725 0.113725 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-5.55112e-17 -0.00952227 -0.13" rpy="-3.14159 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Link simplified_part_2 -->
+  <link name="simplified_part_2">
+    <inertial>
+      <origin xyz="-1.42139e-07 -1.41585e-07 0.00350482" rpy="0 0 0"/>
+      <mass value="1.59403"/>
+      <inertia ixx="0.00679989" ixy="-1.24151e-08" ixz="-1.32546e-10" iyy="0.00679989" iyz="3.13279e-10" izz="0.012042"/>
+    </inertial>
+    <!-- Part simplified_part_5 -->
+    <visual>
+      <origin xyz="0 -2.77556e-17 0.004" rpy="3.14159 -1.52537 -4.59407e-19"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+      <material name="simplified_part_5_material">
+        <color rgba="0.109804 0.109804 0.109804 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -2.77556e-17 0.004" rpy="3.14159 -1.52537 -4.59407e-19"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint from simplified_part to simplified_part_2 -->
+  <joint name="rr_wheel_joint" type="continuous">
+    <origin xyz="5.55112e-17 -0.0222223 -0.13" rpy="1.5708 0.00110438 3.14159"/>
+    <parent link="simplified_part"/>
+    <child link="simplified_part_2"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1.5" velocity="50"/>
+  </joint>
+
+  <!-- Joint from mainbody to simplified_part -->
+  <joint name="rr_steering_joint" type="revolute">
+    <origin xyz="-0.300757 0.455394 0.29194" rpy="0.00159674 0.000235865 -1.5708"/>
+    <parent link="mainbody"/>
+    <child link="simplified_part"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="5" lower="-10" upper="10" velocity="6.28"/>
+  </joint>
+
+  <!-- Link simplified_part_3 -->
+  <link name="simplified_part_3">
+    <inertial>
+      <origin xyz="0.00015676 0.0213876 -0.0941408" rpy="0 0 0"/>
+      <mass value="1.35586"/>
+      <inertia ixx="0.00620873" ixy="1.37755e-06" ixz="8.13489e-06" iyy="0.00806287" iyz="6.03917e-05" izz="0.00385995"/>
+    </inertial>
+    <!-- Part simplified_part_6 -->
+    <visual>
+      <origin xyz="5.55112e-17 0.0451777 -0.13" rpy="1.5708 -4.10617e-20 1.99882e-17"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+      <material name="simplified_part_6_material">
+        <color rgba="0.647059 0.619608 0.588235 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="5.55112e-17 0.0451777 -0.13" rpy="1.5708 -4.10617e-20 1.99882e-17"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part simplified_part_7 -->
+    <visual>
+      <origin xyz="5.55112e-17 -0.00952227 -0.13" rpy="3.14159 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+      <material name="simplified_part_7_material">
+        <color rgba="0.113725 0.113725 0.113725 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="5.55112e-17 -0.00952227 -0.13" rpy="3.14159 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Link simplified_part_4 -->
+  <link name="simplified_part_4">
+    <inertial>
+      <origin xyz="-1.42139e-07 -1.41585e-07 0.00350482" rpy="0 0 0"/>
+      <mass value="1.59403"/>
+      <inertia ixx="0.00679989" ixy="-1.24151e-08" ixz="-1.32546e-10" iyy="0.00679989" iyz="3.13279e-10" izz="0.012042"/>
+    </inertial>
+    <!-- Part simplified_part_8 -->
+    <visual>
+      <origin xyz="1.11022e-16 2.77556e-17 0.004" rpy="3.14159 -1.52537 1.35281e-18"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+      <material name="simplified_part_8_material">
+        <color rgba="0.109804 0.109804 0.109804 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="1.11022e-16 2.77556e-17 0.004" rpy="3.14159 -1.52537 1.35281e-18"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint from simplified_part_3 to simplified_part_4 -->
+  <joint name="fr_wheel_joint" type="continuous">
+    <origin xyz="-1.11022e-16 -0.0222223 -0.13" rpy="1.5708 -4.16784e-15 -3.14159"/>
+    <parent link="simplified_part_3"/>
+    <child link="simplified_part_4"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1.5" velocity="50"/>
+  </joint>
+
+  <!-- Joint from mainbody to simplified_part_3 -->
+  <joint name="fr_steering_joint" type="revolute">
+    <origin xyz="-0.300757 -0.404206 0.29194" rpy="0.000657738 0.0014739 -1.5708"/>
+    <parent link="mainbody"/>
+    <child link="simplified_part_3"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="5" lower="-10" upper="10" velocity="6.28"/>
+  </joint>
+
+  <!-- Link simplified_part_5 -->
+  <link name="simplified_part_5">
+    <inertial>
+      <origin xyz="-0.0213876 0.00015676 0.144147" rpy="0 0 0"/>
+      <mass value="1.35586"/>
+      <inertia ixx="0.00806343" ixy="-1.37755e-06" ixz="6.09647e-05" iyy="0.00620929" iyz="-7.10726e-06" izz="0.00385995"/>
+    </inertial>
+    <!-- Part simplified_part_9 -->
+    <visual>
+      <origin xyz="-0.0451777 1.11022e-16 0.18" rpy="-1.5708 2.25977e-16 -1.5708"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+      <material name="simplified_part_9_material">
+        <color rgba="0.647059 0.619608 0.588235 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.0451777 1.11022e-16 0.18" rpy="-1.5708 2.25977e-16 -1.5708"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part simplified_part_10 -->
+    <visual>
+      <origin xyz="0.00952227 1.66533e-16 0.18" rpy="-1.5708 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+      <material name="simplified_part_10_material">
+        <color rgba="0.113725 0.113725 0.113725 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.00952227 1.66533e-16 0.18" rpy="-1.5708 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Link simplified_part_6 -->
+  <link name="simplified_part_6">
+    <inertial>
+      <origin xyz="-1.42139e-07 -1.41585e-07 0.00350482" rpy="0 0 0"/>
+      <mass value="1.59403"/>
+      <inertia ixx="0.00679989" ixy="-1.24151e-08" ixz="-1.32546e-10" iyy="0.00679989" iyz="3.13279e-10" izz="0.012042"/>
+    </inertial>
+    <!-- Part simplified_part_11 -->
+    <visual>
+      <origin xyz="0 -6.93889e-18 0.004" rpy="3.14159 -1.52537 9.95246e-18"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+      <material name="simplified_part_11_material">
+        <color rgba="0.109804 0.109804 0.109804 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -6.93889e-18 0.004" rpy="3.14159 -1.52537 9.95246e-18"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint from simplified_part_5 to simplified_part_6 -->
+  <joint name="fl_wheel_joint" type="continuous">
+    <origin xyz="0.0222223 1.11022e-16 0.18" rpy="1.5708 -0.270059 -1.5708"/>
+    <parent link="simplified_part_5"/>
+    <child link="simplified_part_6"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1.5" velocity="50"/>
+  </joint>
+
+  <!-- Joint from mainbody to simplified_part_5 -->
+  <joint name="fl_steering_joint" type="revolute">
+    <origin xyz="0.280978 -0.404479 0.342879" rpy="-3.14159 -0.00161407 -4.25105e-15"/>
+    <parent link="mainbody"/>
+    <child link="simplified_part_5"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="5" lower="-10" upper="10" velocity="6.28"/>
+  </joint>
+
+  <!-- Link simplified_part_7 -->
+  <link name="simplified_part_7">
+    <inertial>
+      <origin xyz="0.00015676 0.0213876 -0.0941408" rpy="0 0 0"/>
+      <mass value="1.35586"/>
+      <inertia ixx="0.00620873" ixy="1.37755e-06" ixz="8.13489e-06" iyy="0.00806287" iyz="6.03917e-05" izz="0.00385995"/>
+    </inertial>
+    <!-- Part simplified_part_12 -->
+    <visual>
+      <origin xyz="-1.11022e-16 0.0451777 -0.13" rpy="1.5708 8.85569e-22 4.55727e-18"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+      <material name="simplified_part_12_material">
+        <color rgba="0.647059 0.619608 0.588235 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.11022e-16 0.0451777 -0.13" rpy="1.5708 8.85569e-22 4.55727e-18"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__2.stl"/>
+      </geometry>
+    </collision>
+    <!-- Part simplified_part_13 -->
+    <visual>
+      <origin xyz="-1.66533e-16 -0.00952227 -0.13" rpy="-3.14159 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+      <material name="simplified_part_13_material">
+        <color rgba="0.113725 0.113725 0.113725 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.66533e-16 -0.00952227 -0.13" rpy="-3.14159 -1.5708 0"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__3.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Link simplified_part_8 -->
+  <link name="simplified_part_8">
+    <inertial>
+      <origin xyz="-1.42139e-07 -1.41585e-07 0.00350482" rpy="0 0 0"/>
+      <mass value="1.59403"/>
+      <inertia ixx="0.00679989" ixy="-1.24151e-08" ixz="-1.32546e-10" iyy="0.00679989" iyz="3.13279e-10" izz="0.012042"/>
+    </inertial>
+    <!-- Part simplified_part_14 -->
+    <visual>
+      <origin xyz="0 5.55112e-17 0.004" rpy="3.14159 -1.52537 1.02503e-17"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+      <material name="simplified_part_14_material">
+        <color rgba="0.109804 0.109804 0.109804 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 5.55112e-17 0.004" rpy="3.14159 -1.52537 1.02503e-17"/>
+      <geometry>
+        <mesh filename="package://gazebo_simulation/urdf/assets/simplified_part__4.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint from simplified_part_7 to simplified_part_8 -->
+  <joint name="rl_wheel_joint" type="continuous">
+    <origin xyz="-5.55112e-17 -0.0222223 -0.13" rpy="1.5708 -0.250865 -3.14159"/>
+    <parent link="simplified_part_7"/>
+    <child link="simplified_part_8"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1.5" velocity="50"/>
+  </joint>
+
+  <!-- Joint from mainbody to simplified_part_7 -->
+  <joint name="rl_steering_joint" type="revolute">
+    <origin xyz="0.281059 0.455121 0.292879" rpy="-0.00161333 4.89928e-05 1.60115"/>
+    <parent link="mainbody"/>
+    <child link="simplified_part_7"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="5" lower="-10" upper="10" velocity="6.28"/>
+  </joint>
+
+  <!-- ========= BASE FOOTPRINT ========= -->
+  <link name="base_footprint"/>
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="mainbody"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ========= ROS2 CONTROL ========= -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="fl_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="fr_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="rl_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="rr_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="fl_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="fr_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rl_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rr_steering_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+
+  <!-- ========= GAZEBO FORTRESS PLUGINS ========= -->
+  <!-- ros2_control integration plugin -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>/home/ceres/four_ws_ros2/src/gazebo_simulation/models/rs_robot/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- ========= LASER SENSOR (Gazebo Fortress) ========= -->
+  <link name="laser_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.05" length="0.05"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <!-- Sensor definition inside the link -->
+    <sensor name="lidar" type="gpu_lidar">   <!-- Use "lidar" if CPU version is desired -->
+      <pose>0 0 0 0 0 0</pose>
+      <always_on>1</always_on>
+      <update_rate>10</update_rate>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14</min_angle>
+            <max_angle>3.14</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>10.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </lidar>
+      <plugin name="gz_ros2_control-lidar" filename="gz_ros2_control-system">
+        <ros>
+          <argument>~/out:=scan</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>laser_link</frame_name>
+      </plugin>
+    </sensor>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="mainbody"/>
+    <child link="laser_link"/>
+    <origin xyz="0 0 0.5" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ========= ODOMETRY PLUGIN (Gazebo Fortress) ========= -->
+  <!-- <gazebo>
+    <plugin filename="libgz-sim-odometry-publisher-system.so"
+            name="gz::sim::systems::OdometryPublisher">
+      <body_name>base_footprint</body_name>
+      <topic>odom</topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <update_rate>50</update_rate>
+    </plugin>
+  </gazebo>
+ -->
+</robot>
